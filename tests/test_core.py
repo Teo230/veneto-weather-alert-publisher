@@ -186,7 +186,7 @@ class CoreTests(unittest.TestCase):
 
 class ConnectorTests(unittest.TestCase):
     @patch.dict("os.environ", FACEBOOK_ENV)
-    @patch("weather_alert_publisher.connectors.request")
+    @patch("weather_alert_publisher.connectors.meta.request")
     def test_facebook_album(self, req):
         req.side_effect = [{"id": "photo1"}, {"id": "photo2"}, {"id": "post"}]
 
@@ -204,8 +204,8 @@ class ConnectorTests(unittest.TestCase):
         self.assertTrue(req.call_args.kwargs["final"])
 
     @patch.dict("os.environ", INSTAGRAM_ENV)
-    @patch("weather_alert_publisher.connectors.image_mime", return_value="image/jpeg")
-    @patch("weather_alert_publisher.connectors.request")
+    @patch("weather_alert_publisher.connectors.instagram.image_mime", return_value="image/jpeg")
+    @patch("weather_alert_publisher.connectors.meta.request")
     def test_instagram_single(self, req, _mime):
         modes = (
             ("instagram", "graph.instagram.com"),
@@ -245,8 +245,8 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(Instagram().root, "https://graph.instagram.com/v27.0")
 
     @patch.dict("os.environ", WAHA_ENV)
-    @patch("weather_alert_publisher.connectors.image_mime", return_value="image/png")
-    @patch("weather_alert_publisher.connectors.request", return_value={"id": "message"})
+    @patch("weather_alert_publisher.connectors.waha.image_mime", return_value="image/png")
+    @patch("weather_alert_publisher.connectors.waha.request", return_value={"id": "message"})
     def test_waha(self, req, _mime):
         client = Waha()
         self.assertEqual(client.units(["one", "two"]), [("1", ["one"]), ("2", ["two"])])

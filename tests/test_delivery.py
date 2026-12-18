@@ -132,8 +132,8 @@ class PayloadTests(unittest.TestCase):
         "INSTAGRAM_ACCESS_TOKEN": "secret",
         "INSTAGRAM_LOGIN_MODE": "unified",
     })
-    @patch("weather_alert_publisher.connectors.image_mime", return_value="image/jpeg")
-    @patch("weather_alert_publisher.connectors.request")
+    @patch("weather_alert_publisher.connectors.instagram.image_mime", return_value="image/jpeg")
+    @patch("weather_alert_publisher.connectors.meta.request")
     def test_instagram_carousel(self, req, _mime):
         req.side_effect = [
             {"id": "first"}, {"status_code": "FINISHED"},
@@ -148,7 +148,7 @@ class PayloadTests(unittest.TestCase):
         self.assertTrue(req.call_args.kwargs["final"])
 
     @patch.dict("os.environ", {"TELEGRAM_CHAT_ID": "123", "TELEGRAM_BOT_TOKEN": "secret"})
-    @patch("weather_alert_publisher.connectors.request", return_value={"result": [{"message_id": 1}]})
+    @patch("weather_alert_publisher.connectors.telegram.request", return_value={"result": [{"message_id": 1}]})
     def test_telegram_album(self, req):
         self.assertEqual(Telegram().publish("caption", ["one", "two"]), "1")
         self.assertEqual(
@@ -167,7 +167,7 @@ class PayloadTests(unittest.TestCase):
         "WHATSAPP_TEMPLATE_NAME": "test",
         "WHATSAPP_TEMPLATE_LANGUAGE": "it",
     })
-    @patch("weather_alert_publisher.connectors.request", return_value={"messages": [{"id": "post"}]})
+    @patch("weather_alert_publisher.connectors.whatsapp_cloud.request", return_value={"messages": [{"id": "post"}]})
     def test_whatsapp_template(self, req):
         client = WhatsAppCloud()
         self.assertEqual(client.publish("caption", ["one"]), "post")

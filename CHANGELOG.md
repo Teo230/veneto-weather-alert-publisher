@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.2
+
+- Added repository-level `AGENTS.md` to document project context and maintenance guardrails.
+- Split the connector implementation into a package with separate modules for Facebook, Instagram, Telegram, WAHA and WhatsApp Cloud, plus shared base and Meta modules.
+- Preserved the connector factory, existing class imports, configuration, provider payloads and SQLite delivery identity.
+- Added regression coverage of the package interface and credential-free imports.
+
 ## v0.1.1
 
 - Refactoring of bulletin validation, delivery orchestration, HTTP requests and connector methods.
