@@ -99,9 +99,26 @@ class ConnectorTests(unittest.TestCase):
     @patch("weather_alert_publisher.connectors.image_mime",return_value="image/jpeg")
     @patch("weather_alert_publisher.connectors.request")
     def test_instagram_single(self,req,mime):
-        req.side_effect=[{"id":"container"},{"status_code":"FINISHED"},{"id":"post"}]
-        self.assertEqual(Instagram().publish("caption",["one"]),"post")
-        self.assertTrue(req.call_args.kwargs["final"])
+        for mode, host in (("instagram", "graph.instagram.com"),
+                           ("facebook", "graph.facebook.com"),
+                           ("unified", "graph.facebook.com")):
+            with self.subTest(mode=mode), patch.dict("os.environ", {"INSTAGRAM_LOGIN_MODE": mode}):
+                req.reset_mock()
+                req.side_effect=[{"id":"container"},{"status_code":"FINISHED"},{"id":"post"}]
+                self.assertEqual(Instagram().publish("caption",["one"]),"post")
+                root = f"https://{host}/v27.0"
+                self.assertEqual([call.args[0] for call in req.call_args_list],
+                                 [root+"/123/media",root+"/container?fields=status_code",root+"/123/media_publish"])
+                self.assertTrue(req.call_args.kwargs["final"])
+    @patch.dict("os.environ",{"META_GRAPH_API_VERSION":"v27.0","INSTAGRAM_ACCOUNT_ID":"123","INSTAGRAM_ACCESS_TOKEN":"secret","INSTAGRAM_LOGIN_MODE":"invalid"})
+    def test_instagram_invalid_login(self):
+        with self.assertRaisesRegex(ValueError, "INSTAGRAM_LOGIN_MODE"):
+            Instagram()
+    @patch.dict("os.environ",{"META_GRAPH_API_VERSION":"v27.0","INSTAGRAM_ACCOUNT_ID":"123","INSTAGRAM_ACCESS_TOKEN":"secret"})
+    def test_instagram_legacy_default(self):
+        import os
+        os.environ.pop("INSTAGRAM_LOGIN_MODE", None)
+        self.assertEqual(Instagram().root,"https://graph.instagram.com/v27.0")
     @patch.dict("os.environ",{"WAHA_CHAT_ID":"123@g.us","WAHA_API_URL":"http://waha:3000","WAHA_API_KEY":"secret"})
     @patch("weather_alert_publisher.connectors.image_mime",return_value="image/png")
     @patch("weather_alert_publisher.connectors.request",return_value={"id":"message"})

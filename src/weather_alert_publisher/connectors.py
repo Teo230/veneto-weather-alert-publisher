@@ -45,12 +45,18 @@ class Facebook(Connector):
 class Instagram(Connector):
     def __init__(self):
         self.target = env("INSTAGRAM_ACCOUNT_ID")
-        self.base = graph("graph.instagram.com") + "/" + self.target
+        mode = os.getenv("INSTAGRAM_LOGIN_MODE", "instagram").strip().lower()
+        hosts = {"unified": "graph.facebook.com", "facebook": "graph.facebook.com",
+                 "instagram": "graph.instagram.com"}
+        if mode not in hosts:
+            raise ValueError("Invalid INSTAGRAM_LOGIN_MODE (unified, facebook or instagram)")
+        self.root = graph(hosts[mode])
+        self.base = self.root + "/" + self.target
         self.token = env("INSTAGRAM_ACCESS_TOKEN")
     def create(self, data):
         return required_id(request(self.base+"/media", data, self.token, form=True))
     def ready(self, container):
-        root = graph("graph.instagram.com")
+        root = self.root
         for _ in range(20):
             r = request(root+"/"+container+"?fields=status_code", token=self.token)
             status = r.get("status_code")

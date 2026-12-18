@@ -1,14 +1,20 @@
 name: Tests
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          # Resolve the full remote ref if the event commit is not fetchable.
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: PYTHONPATH=src python -m unittest discover -s tests -v
       - run: docker build -t veneto-weather-alert-publisher:test .
-
