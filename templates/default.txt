@@ -1,0 +1,4 @@
+?? CFD Regione Veneto del {{ dati_generali.data_compilazione | replace('/', '-') }}
+?? {{ config.municipality.name }} - zona {{ config.alerts.zones | join(', ') }}
+?? {{ source.url }}
+

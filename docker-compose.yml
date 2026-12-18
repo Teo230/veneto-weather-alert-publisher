@@ -1,0 +1,17 @@
+services:
+  weather-alert-publisher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Rome
+    volumes:
+      - publisher-data:/app/data
+      - ./config.yaml:/app/config.yaml:ro
+      - ./templates:/app/templates:ro
+
+volumes:
+  publisher-data:
+

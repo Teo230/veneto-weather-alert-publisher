@@ -1,0 +1,39 @@
+organization:
+  name: Protezione Civile
+municipality:
+  name: ""
+monitor:
+  source: https://www.regione.veneto.it/web/protezione-civile
+  interval_minutes: 10
+alerts:
+  # Select the actual official zone(s); no municipality assumption is made.
+  zones: []
+  periods: [oggi, domani]
+  minimum_level: 1
+  risks: [] # empty = all risks listed for the selected zone(s)
+  publish_updates: true
+  publish_end_of_alert: false
+publishing:
+  dry_run: true
+  max_attempts: 3
+  retry_seconds: 300
+  database: data/alerts.db
+connectors:
+  facebook:
+    enabled: false
+    template: templates/facebook.txt
+    image_indices: [1, 2, 3, 4]
+  instagram:
+    enabled: false
+    template: templates/instagram.txt
+    image_indices: [1, 2, 3, 4]
+  whatsapp:
+    enabled: false
+    provider: waha # waha or cloud (1:1, approved template, one image)
+    template: templates/whatsapp.txt
+    image_indices: [1, 2, 3, 4]
+  telegram:
+    enabled: false
+    template: templates/default.txt
+    image_indices: [1, 2, 3, 4]
+
