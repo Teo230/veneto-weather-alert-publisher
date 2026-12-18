@@ -1,6 +1,6 @@
 # Veneto Weather Alert Publisher
 
-Automazione self-hosted per condividere i bollettini di allerta del Centro Funzionale Decentrato (CFD) del Veneto su Facebook, Instagram, WhatsApp e Telegram. Tutti i connettori sono opzionali e disabilitati per impostazione predefinita. Il container viene compilato localmente: nessuna immagine applicativa precompilata � pubblicata.
+Automazione self-hosted per condividere i bollettini di allerta del Centro Funzionale Decentrato (CFD) del Veneto su Facebook, Instagram, WhatsApp e Telegram. Tutti i connettori sono opzionali e disabilitati per impostazione predefinita. Il container viene compilato localmente: nessuna immagine applicativa precompilata è pubblicata.
 
 > **Progetto indipendente, non ufficiale.** 
 Non sostituisce le comunicazioni istituzionali o i canali operativi di emergenza. La fonte resta la [Regione del Veneto](https://www.regione.veneto.it/web/protezione-civile). Verificare anche le condizioni di riutilizzo delle immagini regionali prima della pubblicazione.
