@@ -11,12 +11,12 @@
 Documentazione: https://developers.facebook.com/docs/graph-api/reference/page/photos/
 
 ## Instagram
-Il progetto usa Instagram API with Instagram Login, non Facebook Login. Configurare il prodotto Instagram nell'app Meta e collegare un account professionale. Ottenere un token con instagram_business_basic e instagram_business_content_publishing. Recuperare l'ID dell'account professionale tramite il flusso Instagram e valorizzare INSTAGRAM_ACCOUNT_ID e INSTAGRAM_ACCESS_TOKEN. Il token � distinto da quello Facebook.
+Il progetto usa Instagram API with Instagram Login, non Facebook Login. Configurare il prodotto Instagram nell'app Meta e collegare un account professionale. Ottenere un token con instagram_business_basic e instagram_business_content_publishing. Recuperare l'ID dell'account professionale tramite il flusso Instagram e valorizzare INSTAGRAM_ACCOUNT_ID e INSTAGRAM_ACCESS_TOKEN. Il token è distinto da quello Facebook.
 
 L'API su graph.instagram.com crea media container, ne verifica lo stato e pubblica con media_publish. Per quattro immagini crea un carousel. Le immagini devono essere JPEG pubblicamente raggiungibili e rispettare i limiti Meta. Se il sito regionale serve PNG o altri formati, il publisher Instagram rifiuta l'invio; selezionare immagini compatibili o predisporre un hosting media autorizzato (non incluso in questa versione).
 
 Documentazione: https://developers.facebook.com/docs/instagram-platform/
 
 ## Permessi e token
-Ogni installatore usa la propria Meta App. Non inserire token nel repository. Review, verifica business, ruoli e accessi dipendono dall'app e dagli asset. Non assumere che un token di test sia permanente: controllare la scadenza, rinnovare/ruotare e aggiornare .env; riavviare il container. Nessun rinnovo automatico � implementato. Un system user pu� essere valutato per asset propri se l'app � idonea. Provare inizialmente con pagine/account di test. Non attivare pubblicazione automatica prima della verifica del post.
+Ogni installatore usa la propria Meta App. Non inserire token nel repository. Review, verifica business, ruoli e accessi dipendono dall'app e dagli asset. Non assumere che un token di test sia permanente: controllare la scadenza, rinnovare/ruotare e aggiornare .env; riavviare il container. Nessun rinnovo automatico è implementato. Un system user può essere valutato per asset propri se l'app è idonea. Provare inizialmente con pagine/account di test. Non attivare pubblicazione automatica prima della verifica del post.
 
