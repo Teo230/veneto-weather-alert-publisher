@@ -7,10 +7,10 @@ Non sostituisce le comunicazioni istituzionali o i canali operativi di emergenza
 
 ## Installazione
 
-Richiede Docker Engine e Docker Compose v2.
+Richiede Docker Engine e Docker Compose v2. Scegliere una versione dalla pagina [Releases](https://github.com/Teo230/veneto-weather-alert-publisher/releases) e sostituire la tag nell'esempio seguente con quella desiderata.
 
 ```bash
-git clone https://github.com/Teo230/veneto-weather-alert-publisher.git
+git clone --branch v0.1.0 https://github.com/Teo230/veneto-weather-alert-publisher.git
 
 cd veneto-weather-alert-publisher
 cp config.example.yaml config.yaml
@@ -38,6 +38,41 @@ docker compose logs -f weather-alert-publisher
 ```
 
 Non esporre porte per il publisher. Per conservare SQLite usare il volume Docker publisher-data; non eseguire contemporaneamente due publisher sullo stesso volume.
+
+## Versioni e aggiornamenti
+
+Ogni [GitHub Release](https://github.com/Teo230/veneto-weather-alert-publisher/releases) ha una tag Git `vMAJOR.MINOR.PATCH`, per esempio `v0.1.0`.
+Il Compose di quella release costruisce e assegna automaticamente all'immagine locale la medesima tag: `veneto-weather-alert-publisher:v0.1.0`.
+Non vengono pubblicate immagini applicative su Docker Hub o GHCR.
+
+Per scegliere una versione, scaricare quella tag (sostituire `v0.1.0` con una versione esistente nella pagina Releases). Da un'installazione esistente, arrestare il servizio, conservare configurazione, template personalizzati e volume SQLite e passare alla tag desiderata:
+
+```bash
+docker compose stop weather-alert-publisher
+git fetch --tags
+git switch --detach v0.1.0
+docker compose build weather-alert-publisher
+docker compose up -d --force-recreate weather-alert-publisher
+```
+
+Eseguire i comandi dalla stessa directory di installazione, senza sovrascrivere `.env` o `config.yaml`. Prima del cambio controllare le eventuali modifiche locali ai template (`git status`) e salvare una copia di configurazione, template e database. In caso di downgrade verificare prima la compatibilità dello schema SQLite e della configurazione. Non rimuovere il volume per cambiare versione.
+
+Verificare la tag configurata e l'immagine in uso:
+
+```bash
+docker compose config --images
+docker compose images
+```
+
+La selezione avviene sulla sorgente Git, non rinominando l'immagine: in questo modo si compila il codice effettivo della release scelta.
+
+### Rilasciare una nuova versione (manutentori)
+
+1. Aggiornare `__version__` in `src/weather_alert_publisher/__init__.py` seguendo MAJOR.MINOR.PATCH (ad esempio da `0.1.0` a `0.1.1`).
+2. Impostare la stessa tag, con prefisso `v`, nel campo `image` del servizio in `docker-compose.yml`.
+3. Integrare le modifiche in `main`.
+
+GitHub Actions esegue i test, verifica la corrispondenza tra versione Python e tag Compose, compila l'immagine e verifica la versione contenuta. Solo dopo il successo, su `main`, crea la tag e la GitHub Release con note generate da GitHub, puntando al commit testato. Se la release esiste già, non viene sovrascritta. Per ritentare è possibile avviare manualmente il workflow sulla branch `main`.
 
 ## Configurazione
 
@@ -90,4 +125,4 @@ pip install -r requirements.txt
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-GitHub Actions esegue test e build Docker senza credenziali, senza chiamate social e senza pubblicazione dell'immagine. I test usano fixture sintetiche e mock. La verifica end-to-end live richiede account reali, token e condizioni di test controllate.
+GitHub Actions esegue test e build Docker senza credenziali social, senza chiamate social e senza pubblicazione dell'immagine. Su main pubblica una GitHub Release solo per una versione non ancora rilasciata. I test usano fixture sintetiche e mock. La verifica end-to-end live richiede account reali, token e condizioni di test controllate.

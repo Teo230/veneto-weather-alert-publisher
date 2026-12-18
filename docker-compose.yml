@@ -1,5 +1,7 @@
 services:
   weather-alert-publisher:
+    image: veneto-weather-alert-publisher:v0.1.0
+    pull_policy: build
     build:
       context: .
       dockerfile: Dockerfile

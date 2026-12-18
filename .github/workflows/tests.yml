@@ -1,10 +1,13 @@
-name: Tests
+name: Tests and release
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -17,4 +20,65 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: PYTHONPATH=src python -m unittest discover -s tests -v
-      - run: docker build -t veneto-weather-alert-publisher:test .
+      - name: Check release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(PYTHONPATH=src python -c 'from weather_alert_publisher import __version__; print(__version__)')
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid version: $version (expected MAJOR.MINOR.PATCH)" >&2
+            exit 1
+          fi
+          tag="v$version"
+          expected="veneto-weather-alert-publisher:$tag"
+          cp .env.example .env
+          actual=$(docker compose config --images)
+          if [[ "$actual" != "$expected" ]]; then
+            echo "Compose image must be $expected, found $actual" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build and verify versioned Docker image
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          docker compose build weather-alert-publisher
+          image="veneto-weather-alert-publisher:$TAG"
+          docker image inspect "$image" --format '{{.Id}}'
+          actual=$(docker run --rm --entrypoint python "$image" -c 'from weather_alert_publisher import __version__; print("v" + __version__)')
+          test "$actual" = "$TAG"
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publisher-release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.test.outputs.tag }}
+      SHA: ${{ needs.test.outputs.sha }}
+    steps:
+      - name: Publish new version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to publish."
+            exit 0
+          fi
+          # Refuse to release an existing tag pointing at untested code.
+          if target=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null); then
+            if [[ "$target" != "$SHA" ]]; then
+              echo "Tag $TAG already exists and does not point to the tested commit." >&2
+              exit 1
+            fi
+            gh release create "$TAG" --repo "$GH_REPO" --verify-tag --title "$TAG" --generate-notes
+          else
+            gh release create "$TAG" --repo "$GH_REPO" --target "$SHA" --title "$TAG" --generate-notes
+          fi
